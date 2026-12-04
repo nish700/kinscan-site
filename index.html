@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KinScan – Who does the baby look like? AI face similarity app</title>
+<meta name="description" content="KinScan is an AI face similarity app for families. Find out if the baby looks like Mom or Dad, scan grandparents, uncles and aunts, see your future baby and watch your child grow. Free credits to start.">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="canonical" href="https://kinscan.net/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="KinScan – Who does the baby look like?">
+<meta property="og:description" content="AI face similarity for families: Mom or Dad, the whole extended family, future baby and growth timeline. Free credits to start.">
+<meta property="og:image" content="https://kinscan.net/assets/feature.jpg">
+<meta property="og:url" content="https://kinscan.net/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0E9F6E">
+<style>
+  :root {
+    --bg: #fbfaf8;
+    --bg-alt: #f1f5f4;
+    --text: #17242b;
+    --muted: #586e79;
+    --accent: #0c7f72;
+    --pink: #d93a74;
+    --card: #ffffff;
+    --line: #dde5e2;
+    --shadow: 0 24px 60px rgba(16, 40, 50, .16);
+    --grad: linear-gradient(135deg, #0E9F6E 0%, #0B6E99 52%, #5B4BD6 100%);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e151b;
+      --bg-alt: #141e26;
+      --text: #e9eff2;
+      --muted: #9db0ba;
+      --accent: #4fd3c0;
+      --pink: #ff7fae;
+      --card: #19252e;
+      --line: #283843;
+      --shadow: 0 24px 60px rgba(0, 0, 0, .5);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: var(--text); background: var(--bg); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  img { max-width: 100%; }
+  a { color: var(--accent); }
+  h1, h2, h3 { letter-spacing: -0.02em; line-height: 1.15; margin: 0; text-wrap: balance; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+  /* nav */
+  .top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .top .wrap { display: flex; align-items: center; gap: 28px; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; color: var(--text); text-decoration: none; }
+  .brand img { width: 36px; height: 36px; border-radius: 9px; }
+  .top nav { display: flex; gap: 24px; margin-left: auto; }
+  .top nav a { color: var(--muted); text-decoration: none; font-weight: 600; font-size: .95rem; }
+  .top nav a:hover { color: var(--text); }
+  .btn { display: inline-block; background: var(--grad); color: #fff; font-weight: 700; text-decoration: none; padding: 10px 20px; border-radius: 999px; font-size: .95rem; white-space: nowrap; }
+  .btn.big { padding: 15px 30px; font-size: 1.05rem; box-shadow: 0 10px 26px rgba(11, 110, 153, .35); }
+  .btn:hover { filter: brightness(1.08); }
+
+  /* hero */
+  .hero { position: relative; overflow: hidden; padding: 64px 0 0; }
+  .hero::before { content: ""; position: absolute; inset: 0; background:
+      radial-gradient(600px 380px at 85% 10%, rgba(91, 75, 214, .20), transparent 70%),
+      radial-gradient(520px 360px at 10% 0%, rgba(14, 159, 110, .20), transparent 70%),
+      radial-gradient(480px 320px at 60% 100%, rgba(224, 69, 123, .14), transparent 70%); pointer-events: none; }
+  .hero .wrap { position: relative; display: grid; grid-template-columns: 1.05fr .95fr; gap: 40px; align-items: center; }
+  .pill { display: inline-block; font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--line); background: var(--card); padding: 6px 14px; border-radius: 999px; }
+  .hero h1 { font-size: clamp(2.3rem, 5.2vw, 3.9rem); font-weight: 800; margin: 18px 0 16px; }
+  .hero h1 em { font-style: normal; background: linear-gradient(90deg, #0E9F6E, #0B6E99 45%, #D93A74); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { font-size: 1.2rem; color: var(--muted); margin: 0 0 26px; max-width: 46ch; }
+  .badge img { height: 72px; margin: -10px 0 -10px -12px; display: block; }
+  .sub { font-size: .92rem; color: var(--muted); margin: 14px 0 0; }
+  .phones { position: relative; height: 560px; }
+  .phone { border: 9px solid #10181d; border-radius: 34px; overflow: hidden; background: #10181d; box-shadow: var(--shadow); }
+  .phone img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .phones .phone { position: absolute; width: 270px; height: 520px; }
+  .phones .p1 { left: 6%; top: 44px; transform: rotate(-5deg); }
+  .phones .p2 { right: 4%; top: 0; transform: rotate(4deg); z-index: 2; }
+
+  /* facts */
+  .facts { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--card); }
+  .facts .wrap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; padding-top: 26px; padding-bottom: 26px; }
+  .fact b { display: block; font-size: 1.5rem; letter-spacing: -0.02em; }
+  .fact span { color: var(--muted); font-size: .92rem; }
+
+  section { padding: 84px 0; }
+  section.alt { background: var(--bg-alt); }
+  .head { text-align: center; max-width: 720px; margin: 0 auto 56px; }
+  .head h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); font-weight: 800; margin-top: 14px; }
+  .head p { color: var(--muted); font-size: 1.1rem; margin: 14px 0 0; }
+
+  /* feature rows */
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; margin-bottom: 96px; }
+  .row:last-child { margin-bottom: 0; }
+  .row.flip .shots { order: 2; }
+  .row h3 { font-size: clamp(1.5rem, 2.8vw, 2rem); font-weight: 800; margin: 12px 0 12px; }
+  .row p { color: var(--muted); font-size: 1.05rem; margin: 0 0 16px; max-width: 50ch; }
+  .row ul { list-style: none; padding: 0; margin: 0 0 24px; }
+  .row li { position: relative; padding-left: 30px; margin: 9px 0; }
+  .row li::before { content: "✓"; position: absolute; left: 0; top: 2px; width: 20px; height: 20px; line-height: 20px; text-align: center; font-size: .75rem; font-weight: 800; color: #fff; background: var(--grad); border-radius: 50%; }
+  .tag { font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--pink); }
+  .shots { display: flex; justify-content: center; gap: 18px; padding: 34px 18px; border-radius: 28px; }
+  .shots .phone { width: 250px; height: 470px; flex: 0 1 250px; }
+  .shots.two .phone { width: 215px; height: 420px; }
+  .shots.two .phone:last-child { margin-top: 40px; }
+  .g1 { background: linear-gradient(135deg, #0FA37F, #2D9CDB); }
+  .g2 { background: linear-gradient(135deg, #E0457B, #F08A24); }
+  .g3 { background: linear-gradient(135deg, #E0457B, #7B3FE4); }
+  .g4 { background: linear-gradient(135deg, #0B6E99, #5B4BD6); }
+  .g5 { background: linear-gradient(135deg, #0E9F6E, #0B6E99); }
+
+  /* steps */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; counter-reset: s; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 28px; }
+  .step::before { counter-increment: s; content: counter(s); display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--grad); color: #fff; font-weight: 800; font-size: 1.15rem; margin-bottom: 16px; }
+  .step h3 { font-size: 1.2rem; margin-bottom: 8px; }
+  .step p { margin: 0; color: var(--muted); }
+  .center { text-align: center; margin-top: 40px; }
+
+  /* privacy cards */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 26px; }
+  .card h3 { font-size: 1.12rem; margin-bottom: 8px; }
+  .card p { margin: 0; color: var(--muted); font-size: .98rem; }
+
+  /* faq */
+  .faq { max-width: 780px; margin: 0 auto; }
+  .faq details { background: var(--card); border: 1px solid var(--line); border-radius: 16px; margin-bottom: 12px; }
+  .faq summary { cursor: pointer; list-style: none; padding: 18px 52px 18px 22px; font-weight: 700; font-size: 1.05rem; position: relative; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; position: absolute; right: 22px; top: 50%; transform: translateY(-50%); font-size: 1.5rem; font-weight: 400; color: var(--accent); }
+  .faq details[open] summary::after { content: "–"; }
+  .faq details p { margin: 0; padding: 0 22px 20px; color: var(--muted); }
+  .faq .more { text-align: center; color: var(--muted); margin-top: 28px; }
+
+  /* closing */
+  .close { background: var(--grad); color: #fff; text-align: center; }
+  .close h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); font-weight: 800; }
+  .close p { font-size: 1.15rem; opacity: .92; margin: 14px auto 26px; max-width: 48ch; }
+  .close .badge img { margin: 0 auto; height: 84px; }
+
+  footer { padding: 44px 0 56px; font-size: .95rem; color: var(--muted); }
+  footer .cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 32px; }
+  footer h4 { margin: 0 0 10px; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text); }
+  footer a { display: block; margin: 6px 0; text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  footer .legal { border-top: 1px solid var(--line); margin-top: 32px; padding-top: 20px; font-size: .85rem; }
+
+  @media (max-width: 900px) {
+    .top nav { display: none; }
+    .top .btn { margin-left: auto; }
+    .hero { padding-top: 40px; }
+    .hero .wrap { grid-template-columns: 1fr; gap: 28px; }
+    .phones { height: 430px; max-width: 420px; margin: 0 auto; width: 100%; }
+    .phones .phone { width: 200px; height: 390px; }
+    .phones .p1 { left: 2%; }
+    .phones .p2 { right: 2%; }
+    .facts .wrap { grid-template-columns: repeat(2, 1fr); }
+    section { padding: 60px 0; }
+    .head { margin-bottom: 40px; }
+    .row { grid-template-columns: 1fr; gap: 28px; margin-bottom: 64px; }
+    .row.flip .shots { order: 0; }
+    .steps, .cards { grid-template-columns: 1fr; }
+    footer .cols { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) {
+    .shots { padding: 24px 12px; gap: 12px; }
+    .shots .phone { height: 400px; }
+    .shots.two .phone { height: 300px; border-width: 6px; border-radius: 24px; }
+    .phones .phone { width: 172px; height: 340px; border-width: 7px; border-radius: 28px; }
+    .phones { height: 390px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "MobileApplication",
+  "name": "KinScan: Face Similarity",
+  "operatingSystem": "Android",
+  "applicationCategory": "LifestyleApplication",
+  "description": "AI face similarity app for families: find out who the baby looks like, scan the extended family, see a future baby picture and follow your child's growth timeline.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "installUrl": "https://play.google.com/store/apps/details?id=com.optimnetlab.facialapp",
+  "image": "https://kinscan.net/assets/icon.png"
+}
+</script>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/icon.png" alt="" width="36" height="36">KinScan</a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn play" data-medium="landing_nav" href="https://play.google.com/store/apps/details?id=com.optimnetlab.facialapp&amp;referrer=utm_source%3Dkinscan_site%26utm_medium%3Dlanding_nav" rel="noopener">Get the app</a>
+  </div>
+</header>
+
+<main id="top">
+
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <span class="pill">AI face similarity for families</span>
+      <h1>Who does the baby look like: <em>Mom or Dad?</em></h1>
+      <p class="lead">KinScan compares faces with AI and shows where they match, feature by feature. Settle the family debate in seconds, then bring in the grandparents.</p>
+      <a class="badge play" data-medium="landing_hero" href="https://play.google.com/store/apps/details?id=com.optimnetlab.facialapp&amp;referrer=utm_source%3Dkinscan_site%26utm_medium%3Dlanding_hero" rel="noopener">
+        <img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" width="186" height="72">
+      </a>
+      <p class="sub">Android · 5 free credits to start · No account needed</p>
+    </div>
+    <div class="phones" aria-hidden="true">
+      <div class="phone p1"><img src="assets/v2/family.jpg" alt=""></div>
+      <div class="phone p2"><img src="assets/v2/leaderboard.jpg" alt=""></div>
+    </div>
+  </div>
+</div>
+
+<div class="facts">
+  <div class="wrap">
+    <div class="fact"><b>5 free credits</b><span>Enough for a full Mom-or-Dad comparison</span></div>
+    <div class="fact"><b>No account</b><span>Install, pick photos, get the result</span></div>
+    <div class="fact"><b>21 languages</b><span>From Spanish and Hindi to Japanese and Arabic</span></div>
+    <div class="fact"><b>No subscription</b><span>Small one-time credit packs, only if you want more</span></div>
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <div class="head">
+      <span class="pill">Features</span>
+      <h2>Five ways to explore your family's faces</h2>
+      <p>Every result comes with a similarity score, a feature-by-feature breakdown and a card you can share.</p>
+    </div>
+
+    <div class="row">
+      <div class="shots g1"><div class="phone"><img src="assets/v2/family.jpg" alt="Family Analysis result: child compared with both parents, with the more similar parent marked as winner" loading="lazy"></div></div>
+      <div>
+        <span class="tag">Family</span>
+        <h3>Mom or Dad? Get a clear winner</h3>
+        <p>Add a photo of the child and one of each parent. KinScan scores the resemblance to both and names who the child takes after.</p>
+        <ul>
+          <li>A similarity percentage for each parent</li>
+          <li>Optional detailed analysis of eyes, nose, mouth and face shape</li>
+          <li>Your free welcome credits cover one full comparison</li>
+        </ul>
+        <a class="btn play" data-medium="landing_family" href="https://play.google.com/store/apps/details?id=com.optimnetlab.facialapp&amp;referrer=utm_source%3Dkinscan_site%26utm_medium%3Dlanding_family" rel="noopener">Try Family →</a>
+      </div>
+    </div>
+
+    <div class="row flip">
+      <div class="shots two g2">
+        <div class="phone"><img src="assets/v2/leaderboard.jpg" alt="Extended Family leaderboard ranking Mom, Grandpa, Dad, Grandma, Aunt and Uncle by resemblance" loading="lazy"></div>
+        <div class="phone"><img src="assets/v2/gave.jpg" alt="Who gave baby what: each facial feature matched to the closest relative" loading="lazy"></div>
+      </div>
+      <div>
+        <span class="tag">Extended Family</span>
+        <h3>Scan the whole family</h3>
+        <p>Grandma swears the baby has her eyes. Compare the baby with up to six relatives and find out.</p>
+        <ul>
+          <li>A resemblance leaderboard of parents, grandparents, uncles, aunts and siblings</li>
+          <li>“Who gave baby what”: every feature matched to the closest relative</li>
+          <li>A share card made for the family group chat</li>
+        </ul>
+        <a class="btn play" data-medium="landing_extended" href="https://play.google.com/store/apps/details?id=com.optimnetlab.facialapp&amp;referrer=utm_source%3Dkinscan_site%26utm_medium%3Dlanding_extended" rel="noopener">Scan your family →</a>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="shots g3"><div class="phone"><img src="assets/v2/baby.jpg" alt="Baby Prediction: photos of two parents, a boy or girl choice and an AI-imagined baby picture" loading="lazy"></div></div>
+      <div>
+        <span class="tag">Baby Prediction</span>
+        <h3>See your future baby</h3>
+        <p>Add a photo of each parent, choose boy or girl, and AI imagines a picture of your child.</p>
+        <ul>
+          <li>One picture made from both parents' faces</li>
+          <li>Save it or share it in one tap</li>
+          <li>An AI illustration made for fun, for photos of adults only</li>
+        </ul>
+        <a class="btn play" data-medium="landing_baby" href="https://play.google.com/store/apps/details?id=com.optimnetlab.facialapp&amp;referrer=utm_source%3Dkinscan_site%26utm_medium%3Dlanding_baby" rel="noopener">Meet your future baby →</a>
+      </div>
+    </div>
+
+    <div class="row flip">
+      <div class="shots two g4">
+        <div class="phone"><img src="assets/v2/chart.jpg" alt="Growth chart: more like Mom at 2, more like Dad at 7" loading="lazy"></div>
+        <div class="phone"><img src="assets/v2/collage.jpg" alt="Growth Timeline collage of one child at ages 2, 5 and 7 with aligned faces" loading="lazy"></div>
+      </div>
+      <div>
+        <span class="tag">Growth Timeline</span>
+        <h3>Watch resemblance change over the years</h3>
+        <p>Add photos of your child at different ages. KinScan lines up the eyes so the face stays in place while the years go by.</p>
+        <ul>
+          <li>A chart of who they looked like at every age</li>
+          <li>Eye-aligned collages in three layouts: Timeline, Then vs Now and Ghost</li>
+          <li>A short crossfade video made on your phone</li>
+        </ul>
+        <a class="btn play" data-medium="landing_growth" href="https://play.google.com/store/apps/details?id=com.optimnetlab.facialapp&amp;referrer=utm_source%3Dkinscan_site%26utm_medium%3Dlanding_growth" rel="noopener">Start a timeline →</a>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="shots g5"><div class="phone"><img src="assets/v2/heatmap.jpg" alt="Heat map over two faces showing where they match, with a score for each feature" loading="lazy"></div></div>
+      <div>
+        <span class="tag">Individual</span>
+        <h3>Compare any two faces</h3>
+        <p>Siblings, cousins, best friends, you and your celebrity twin. Pick two photos and get a similarity score.</p>
+        <ul>
+          <li>One credit per comparison</li>
+          <li>A heat map that marks where the faces match</li>
+          <li>Separate scores for eyes, nose, mouth, eyebrows, smile and face shape</li>
+        </ul>
+        <a class="btn play" data-medium="landing_individual" href="https://play.google.com/store/apps/details?id=com.optimnetlab.facialapp&amp;referrer=utm_source%3Dkinscan_site%26utm_medium%3Dlanding_individual" rel="noopener">Compare two faces →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="how">
+  <div class="wrap">
+    <div class="head">
+      <span class="pill">How it works</span>
+      <h2>From photos to answer in three steps</h2>
+      <p>No sign-up and nothing to set up.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <h3>Pick the photos</h3>
+        <p>Choose clear, front-facing photos with one person in each. Baby photos and old pictures of grandparents work too.</p>
+      </div>
+      <div class="step">
+        <h3>Let the AI compare</h3>
+        <p>KinScan finds each face and scores eyes, nose, mouth and face shape. Most results arrive in a few seconds.</p>
+      </div>
+      <div class="step">
+        <h3>Share the result</h3>
+        <p>Send the result card to the family chat and let the debate begin. You only pay credits when a result succeeds.</p>
+      </div>
+    </div>
+    <p class="center"><a class="btn big play" data-medium="landing_how" href="https://play.google.com/store/apps/details?id=com.optimnetlab.facialapp&amp;referrer=utm_source%3Dkinscan_site%26utm_medium%3Dlanding_how" rel="noopener">Get KinScan free →</a></p>
+  </div>
+</section>
+
+<section id="privacy">
+  <div class="wrap">
+    <div class="head">
+      <span class="pill">Privacy</span>
+      <h2>Family photos deserve care</h2>
+      <p>Here is what happens to the photos you pick.</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <h3>Photos are not kept</h3>
+        <p>Each photo is sent over an encrypted connection only for the comparison and is deleted after analysis. Results stay on your phone.</p>
+      </div>
+      <div class="card">
+        <h3>No account, no profile</h3>
+        <p>KinScan has no sign-up. There is no name, email or password to hand over, and your credits live on your device.</p>
+      </div>
+      <div class="card">
+        <h3>For fun, and honest about it</h3>
+        <p>KinScan measures how alike faces look. It is not a DNA, paternity or medical test, and the baby picture is an AI illustration.</p>
+      </div>
+    </div>
+    <p class="center"><a href="privacy-policy.html">Read the full privacy policy</a></p>
+  </div>
+</section>
+
+<section class="alt" id="faq">
+  <div class="wrap">
+    <div class="head">
+      <span class="pill">FAQ</span>
+      <h2>Questions people ask</h2>
+    </div>
+    <div class="faq">
+      <details open>
+        <summary>Is KinScan free?</summary>
+        <p>KinScan is free to install and gives you 5 free credits on first launch. A comparison of two faces costs 1 credit and a Mom-or-Dad family comparison costs 3. You can earn more free credits by watching a short ad, or buy a one-time credit pack. There is no subscription.</p>
+      </details>
+      <details>
+        <summary>How can I tell who my baby looks like more?</summary>
+        <p>Open Family, add one photo of the baby and one of each parent, and tap compare. KinScan gives each parent a similarity percentage and marks the closer match. For grandparents, uncles and aunts, use Extended Family.</p>
+      </details>
+      <details>
+        <summary>How accurate is the result?</summary>
+        <p>KinScan uses AI face analysis to measure how visually similar facial features are. Results depend on photo quality, angle and lighting, and babies' faces change quickly. Treat it as entertainment. It is not a DNA or paternity test.</p>
+      </details>
+      <details>
+        <summary>What happens to my photos?</summary>
+        <p>Photos are sent over an encrypted connection to the face-analysis service only to produce your result, and are deleted after analysis. For Baby Prediction, the two parent photos are processed by Google's image AI to create the picture. KinScan has no accounts and does not keep your photos. Details are in the <a href="privacy-policy.html">privacy policy</a>.</p>
+      </details>
+      <details>
+        <summary>Which photos work best?</summary>
+        <p>Use clear, front-facing photos with good light and one person in each. Avoid sunglasses, heavy filters and faces turned to the side. If no face is found you are not charged.</p>
+      </details>
+      <details>
+        <summary>Is the future baby picture a real prediction?</summary>
+        <p>No. It is an AI illustration made for fun from the two parent photos, not a genetic prediction. Baby Prediction is for photos of adults only.</p>
+      </details>
+      <details>
+        <summary>Which features need purchased credits?</summary>
+        <p>Individual and Family comparisons, the growth chart and the growth video work with any credits. Baby Prediction, Extended Family and the growth collage can be tried once with any credits; after that they use purchased credits.</p>
+      </details>
+      <details>
+        <summary>Is there an iPhone version?</summary>
+        <p>Not yet. KinScan is available for Android on Google Play.</p>
+      </details>
+      <details>
+        <summary>Which languages does KinScan support?</summary>
+        <p>21 languages: English, Spanish, Portuguese (Brazil and Portugal), French, German, Italian, Dutch, Russian, Turkish, Hindi, Arabic, Hebrew, Japanese, Korean, Chinese (Simplified and Traditional), Swedish, Danish, Norwegian and Finnish.</p>
+      </details>
+      <p class="more">Something else? Write to <a href="mailto:optimnetlab@gmail.com">optimnetlab@gmail.com</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="close">
+  <div class="wrap">
+    <h2>Find out who the baby takes after</h2>
+    <p>Free to install. Your first family comparison is on us.</p>
+    <a class="badge play" data-medium="landing_footer" href="https://play.google.com/store/apps/details?id=com.optimnetlab.facialapp&amp;referrer=utm_source%3Dkinscan_site%26utm_medium%3Dlanding_footer" rel="noopener">
+      <img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" width="217" height="84">
+    </a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <a class="brand" href="#top"><img src="assets/icon.png" alt="" width="36" height="36">KinScan</a>
+        <p>AI face similarity for families. Compare faces, scan the family, imagine your future baby and watch your child grow.</p>
+      </div>
+      <div>
+        <h4>Legal</h4>
+        <a href="privacy-policy.html">Privacy policy</a>
+        <a href="terms-and-conditions.html">Terms &amp; conditions</a>
+        <a href="refund-policy.html">Refund policy</a>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <a href="mailto:optimnetlab@gmail.com">optimnetlab@gmail.com</a>
+        <a href="https://nish700.github.io/">All apps</a>
+      </div>
+    </div>
+    <p class="legal">Google Play and the Google Play logo are trademarks of Google LLC. KinScan is for entertainment and is not a paternity or medical tool.</p>
+  </div>
+</footer>
+
+<script>
+/* Channel pass-through: open the page as /kinscan/?src=instagram (or utm_source=...)
+   and every Play link carries that source into the Play install referrer, so
+   Play Console attributes the install to the post rather than to the page.
+   Without a src the links keep utm_source=kinscan_site. */
+(function () {
+  var params = new URLSearchParams(location.search);
+  var src = params.get('src') || params.get('utm_source');
+  try {
+    if (src) sessionStorage.setItem('kinscan_src', src);
+    else src = sessionStorage.getItem('kinscan_src');
+  } catch (e) {}
+  if (!src) return;
+  src = src.replace(/[^a-z0-9_-]/gi, '').slice(0, 40).toLowerCase();
+  if (!src) return;
+  document.querySelectorAll('a.play').forEach(function (a) {
+    var medium = a.getAttribute('data-medium') || 'landing';
+    a.href = 'https://play.google.com/store/apps/details?id=com.optimnetlab.facialapp&referrer=' +
+      encodeURIComponent('utm_source=' + src + '&utm_medium=' + medium + '&utm_campaign=kinscan_site');
+  });
+})();
+</script>
+</body>
+</html>
